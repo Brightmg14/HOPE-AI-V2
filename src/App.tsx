@@ -160,7 +160,7 @@ function Landing({ language, setLanguage, enterPortal, toast }: {
             }}>
               <label className="field-label">
                 {t(language, 'email')}
-                <input type="email" autoComplete="email" required />
+                <input type="text" autoComplete="username" required />
               </label>
               <label className="field-label">
                 {t(language, 'password')}
