@@ -6,13 +6,24 @@ import {
   Pill, Plus, Search, Settings, ShieldCheck, Stethoscope, Users, Volume2, X
 } from 'lucide-react'
 import {
-  Bar, BarChart, CartesianGrid, Legend, Line, LineChart, Pie, PieChart,
+  Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart,
   ResponsiveContainer, Tooltip, XAxis, YAxis
 } from 'recharts'
 import type { Appointment, Beneficiary, DemoData, Language, Role } from './types'
 import { loadData, resetData, saveData } from './storage'
 import { t } from './translations'
 import './App.css'
+
+const chartColors = {
+  attended: '#2F80ED',
+  missed: '#E07A5F',
+  completed: '#3AA675',
+  english: '#4C6FFF',
+  afrikaans: '#9B51E0',
+  isiXhosa: '#F2A541',
+  voice: '#4C6FFF',
+  text: '#9B51E0',
+}
 
 const beneficiaryNav = [
   ['home', 'Home', Home], ['assistant', 'AI Assistant', Bot], ['appointments', 'My Appointments', CalendarDays],
@@ -288,7 +299,7 @@ function BeneficiaryPages({ page, data, language, voiceEnabled, updateData, noti
 
 function Assistant({ language, voiceEnabled, data, updateData }: { language: Language; voiceEnabled: boolean; data: DemoData; updateData: (data: DemoData) => void }) {
   const [messages, setMessages] = useState<{ role: 'assistant' | 'user'; text: string; time: string }[]>([
-    { role: 'assistant', text: 'assistantGreeting', time: 'Now' },
+    { role: 'assistant', text: 'Hello, how can I help?', time: 'Now' },
   ])
   const [input, setInput] = useState('')
   const [listening, setListening] = useState(false)
@@ -413,8 +424,10 @@ function StaffPages({ page, data, language, updateData, notify }: {
       { name: t(language, 'Afrikaans'), value: data.beneficiaries.filter(item => item.language === 'af').length },
       { name: t(language, 'isiXhosa'), value: data.beneficiaries.filter(item => item.language === 'xh').length },
     ]
+    const downloadDashboard = () => window.print()
     return (
       <section>
+        <div className="section-heading"><div><span className="eyebrow">{t(language, 'Staff overview')}</span><h2>{t(language, 'Dashboard')}</h2></div><button className="button" onClick={downloadDashboard}><Download size={17} /> {t(language, 'Download dashboard')}</button></div>
         <div className="kpi-grid">
           <Kpi icon={<Users />} label={t(language, 'Total beneficiaries')} value={data.beneficiaries.length} />
           <Kpi icon={<CalendarDays />} label={t(language, 'Appointments scheduled')} value={scheduled} />
@@ -424,14 +437,14 @@ function StaffPages({ page, data, language, updateData, notify }: {
           <Kpi icon={<Bot />} label={t(language, 'Chatbot interactions')} value={data.chatbotInteractions.length} />
         </div>
         <div className="dashboard-grid chart-grid">
-          <article className="info-card"><h3>{t(language, 'Clinic attendance this week')}</h3><div className="chart-box"><ResponsiveContainer width="100%" height="100%"><LineChart data={attendance}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="name" /><YAxis /><Tooltip /><Legend /><Line type="monotone" dataKey="attended" name={t(language, 'Attended')} stroke="var(--color-primary)" /><Line type="monotone" dataKey="missed" name={t(language, 'Missed')} stroke="#df8a73" /></LineChart></ResponsiveContainer></div></article>
-          <article className="info-card"><h3>{t(language, 'Beneficiary languages')}</h3><div className="chart-box"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={languages} dataKey="value" nameKey="name" outerRadius={85} fill="var(--color-primary)" label /> <Tooltip /></PieChart></ResponsiveContainer></div></article>
-          <article className="info-card"><h3>{t(language, 'Completed versus missed')}</h3><div className="chart-box"><ResponsiveContainer width="100%" height="100%"><BarChart data={[{ name: t(language, 'Appointments'), completed, missed }]}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="name" /><YAxis /><Tooltip /><Bar dataKey="completed" name={t(language, 'Completed')} fill="var(--color-primary)" /><Bar dataKey="missed" name={t(language, 'Missed')} fill="#df8a73" /></BarChart></ResponsiveContainer></div></article>
+          <article className="info-card"><h3>{t(language, 'Clinic attendance this week')}</h3><div className="chart-box"><ResponsiveContainer width="100%" height="100%"><LineChart data={attendance}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="name" /><YAxis /><Tooltip /><Legend /><Line type="monotone" dataKey="attended" name={t(language, 'Attended')} stroke={chartColors.attended} /><Line type="monotone" dataKey="missed" name={t(language, 'Missed')} stroke={chartColors.missed} /></LineChart></ResponsiveContainer></div></article>
+          <article className="info-card"><h3>{t(language, 'Beneficiary languages')}</h3><div className="chart-box"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={languages} dataKey="value" nameKey="name" outerRadius={85} label>{[chartColors.english, chartColors.afrikaans, chartColors.isiXhosa].map(color => <Cell key={color} fill={color} />)}</Pie> <Tooltip /></PieChart></ResponsiveContainer></div></article>
+          <article className="info-card"><h3>{t(language, 'Completed versus missed')}</h3><div className="chart-box"><ResponsiveContainer width="100%" height="100%"><BarChart data={[{ name: t(language, 'Appointments'), completed, missed }]}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="name" /><YAxis /><Tooltip /><Bar dataKey="completed" name={t(language, 'Completed')} fill={chartColors.completed} /><Bar dataKey="missed" name={t(language, 'Missed')} fill={chartColors.missed} /></BarChart></ResponsiveContainer></div></article>
           <article className="info-card"><h3>{t(language, 'Chatbot interactions')}</h3><div className="chart-box"><ResponsiveContainer width="100%" height="100%"><BarChart data={[
             { name: t(language, 'English'), value: data.chatbotInteractions.filter(item => item.language === 'en').length },
             { name: t(language, 'Afrikaans'), value: data.chatbotInteractions.filter(item => item.language === 'af').length },
             { name: t(language, 'isiXhosa'), value: data.chatbotInteractions.filter(item => item.language === 'xh').length },
-          ]}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="name" /><YAxis /><Tooltip /><Bar dataKey="value" fill="var(--color-primary)" /></BarChart></ResponsiveContainer></div></article>
+          ]}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="name" /><YAxis /><Tooltip /><Bar dataKey="value">{[chartColors.english, chartColors.afrikaans, chartColors.isiXhosa].map(color => <Cell key={color} fill={color} />)}</Bar></BarChart></ResponsiveContainer></div></article>
         </div>
       </section>
     )
@@ -633,7 +646,7 @@ function Reports({ data, language, notify }: { data: DemoData; language: Languag
     <section>
       <div className="section-heading"><div><span className="eyebrow">{t(language, 'Fictional analytics')}</span><h2>{t(language, 'Reports and analytics')}</h2></div><button className="button" onClick={exportCsv}><Download size={17} /> {t(language, 'Export CSV')}</button></div>
       <div className="dashboard-grid chart-grid">
-        <article className="info-card"><h3>{t(language, 'Voice versus text usage')}</h3><div className="chart-box"><ResponsiveContainer width="100%" height="100%"><BarChart data={usage}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="name" /><YAxis allowDecimals={false} /><Tooltip /><Bar dataKey="value" fill="var(--color-primary)" /></BarChart></ResponsiveContainer></div></article>
+        <article className="info-card"><h3>{t(language, 'Voice versus text usage')}</h3><div className="chart-box"><ResponsiveContainer width="100%" height="100%"><BarChart data={usage}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="name" /><YAxis allowDecimals={false} /><Tooltip /><Bar dataKey="value">{[chartColors.voice, chartColors.text].map(color => <Cell key={color} fill={color} />)}</Bar></BarChart></ResponsiveContainer></div></article>
         <article className="info-card"><h3>{t(language, 'Reminder engagement')}</h3><div className="stat-feature"><strong>{data.reminders.length ? Math.round(reminderAcknowledged / data.reminders.length * 100) : 0}%</strong><p>{t(language, 'acknowledged in the fictional dataset')}</p></div></article>
         <article className="info-card"><h3>{t(language, 'Frequently asked questions')}</h3><ol className="faq-list"><li>{t(language, 'Clinic hours')} <span>32</span></li><li>{t(language, 'Medication collection')} <span>27</span></li><li>{t(language, 'Clinic location')} <span>21</span></li><li>{t(language, 'Appointment preparation')} <span>18</span></li></ol></article>
         <article className="info-card"><h3>{t(language, 'Medical information boundary')}</h3><p><strong>{t(language, 'Self-reported symptoms:')}</strong>{t(language, ' any beneficiary-entered concerns are not clinical diagnoses.')}</p><p><strong>{t(language, 'Confirmed diagnoses:')}</strong>{t(language, ' none are recorded or verified in this demonstration.')}</p></article>
